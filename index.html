@@ -99,6 +99,7 @@ footer{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--soft);
   <button id="btnWear"><span>👕</span>換裝</button>
   <button id="btnFace"><span>📷</span>換臉</button>
   <button id="btnReset"><span>🧽</span>重來</button>
+  <button id="btnHaptic" class="on"><span>📳</span>震動</button>
   <button id="btnSound"><span>🔊</span>音效</button>
 </nav>
 
@@ -330,16 +331,31 @@ function tone(f0,f1,dur,vol,type){
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
 }
+let hapticOn=true,lastVib=0,lastSpinVib=0,iosLabel=null;
+function vib(p){
+  if(!hapticOn)return;
+  const n=performance.now();
+  if(!Array.isArray(p)){if(n-lastVib<40)return;lastVib=n;}
+  try{
+    if(navigator.vibrate){navigator.vibrate(p);return;}
+    const ticks=Math.min(3,Array.isArray(p)?Math.ceil(p.length/2):1);
+    if(!iosLabel){
+      iosLabel=document.createElement('label');iosLabel.style.cssText='position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none';
+      iosLabel.innerHTML='<input type="checkbox" switch>';document.body.appendChild(iosLabel);
+    }
+    for(let i=0;i<ticks;i++)setTimeout(()=>iosLabel.click(),i*70);
+  }catch(e){}
+}
 const sfx={
-  splat(v=1){noise(.35,'lowpass',900,.5*v);tone(160,45,.2,.5*v);noise(.1,'highpass',3000,.15*v);},
-  water(){const n=performance.now();if(n-lastWaterSfx<55)return;lastWaterSfx=n;noise(.09,'bandpass',3200+rnd()*1500,.12,.7);},
-  pop(){tone(520,140,.08,.25,'triangle');noise(.05,'highpass',2500,.2);},
-  boing(){tone(180,460,.18,.28);setTimeout(()=>tone(460,200,.2,.2),150);},
+  splat(v=1){vib(Math.round(45*v));noise(.35,'lowpass',900,.5*v);tone(160,45,.2,.5*v);noise(.1,'highpass',3000,.15*v);},
+  water(){const n=performance.now();if(n-lastWaterSfx<55)return;lastWaterSfx=n;vib(9);noise(.09,'bandpass',3200+rnd()*1500,.12,.7);},
+  pop(){vib(14);tone(520,140,.08,.25,'triangle');noise(.05,'highpass',2500,.2);},
+  boing(){vib(35);tone(180,460,.18,.28);setTimeout(()=>tone(460,200,.2,.2),150);},
   whoosh(){noise(.2,'bandpass',700,.25,.8);},
-  thud(){tone(130,40,.2,.8);noise(.12,'lowpass',500,.6);},
-  bonk(){tone(320,90,.16,.6);tone(1000,300,.05,.25,'square');noise(.08,'lowpass',1200,.3);},
-  boom(){noise(.9,'lowpass',500,.9);tone(90,25,.6,.8);noise(.3,'highpass',1200,.3);},
-  zap(){noise(.45,'highpass',1500,.5);tone(2400,120,.3,.25,'sawtooth');}
+  thud(){vib([70]);tone(130,40,.2,.8);noise(.12,'lowpass',500,.6);},
+  bonk(){vib([35,25,55]);tone(320,90,.16,.6);tone(1000,300,.05,.25,'square');noise(.08,'lowpass',1200,.3);},
+  boom(){vib([90,40,150,40,80]);noise(.9,'lowpass',500,.9);tone(90,25,.6,.8);noise(.3,'highpass',1200,.3);},
+  zap(){vib([20,25,20,25,20,25,80]);noise(.45,'highpass',1500,.5);tone(2400,120,.3,.25,'sawtooth');}
 };
 
 /* ---------- 小工具：UI ---------- */
@@ -347,27 +363,29 @@ const toastEl=$('#toast');let toastT;
 function toast(msg,ms=2400){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),ms);}
 const bubble=$('#bubble');let nextSpeak=0,bubT;
 const LINES={
-  water:['噗哇～','好冰啊！','哈啾！','我又不是花園啦','洗澡時間？'],
-  paint:['哎唷！','我的臉啦～','不要啦 QQ','變花貓了','嗚嗚…'],
+  water:['咕嚕嚕…我錯了','別噴了我認錯','對不起啦～好冰','我再也不敢了'],
+  paint:['我錯了啦！','對不起～我的臉','饒了我吧 QQ','下次不敢了'],
+  pie:['我錯了…呸呸','對不起啦好甜','奶油進眼睛了我認錯','嗚嗚我知道錯了'],
+  tomato:['我錯了別丟了','對不起啦好臭','我不敢浪費食物了','饒命啊'],
+  punch:['我錯了！別打了','對不起啦嗚嗚','我的牙…我認錯','我再也不敢了'],
+  hammer:['我錯了別敲了','對不起頭好痛','我知道錯了啦','饒了我吧'],
+  bomb:['我錯了！饒命啊','對不起我變黑了','咳咳…我認錯','我再也不敢了'],
+  bolt:['麻…我錯了','對不起滋滋滋','我認錯別電了','我知道錯了'],
+  throw:['我錯了別丟了','對不起啦好痛','我的頭…我認錯','饒了我吧'],
+  bucket:['我錯了好冷','對不起落湯雞','噗哈…我認錯','我再也不敢了'],
+  shake:['我錯了別轉了～','對不起好暈','天旋地轉我認錯','我知道錯了嗚嗚'],
+  sorry:['我錯了！','對不起啦～','我知道錯了嗚嗚','饒了我吧','我再也不敢了','下次不會了','都是我的錯','求求你別打了'],
   dodge:['嘿嘿沒打到～','太慢了！','哼，打不到我','閃～','你瞄準點啦','哇好險！'],
-  wear:['帥吧～','新衣服！','這件不錯','好看嗎？','看我的新造型'],
-  shake:['世界在轉！','好暈喔～','地震啦！','啊啊啊啊','別搖了啦','天旋地轉'],
-  throw:['好痛！','誰丟的啦','我的頭！'],
-  bucket:['好冷！','落湯雞…','噗哈！'],
-  pie:['呸呸呸','好甜…','奶油進眼睛了','嗚嗚我的臉'],
-  tomato:['好臭啊','蛋液！','我的新髮型','別浪費食物…'],
-  punch:['嗚哇！','好痛喔','我做錯什麼了','我的牙！'],
-  hammer:['噗！','頭好痛','我矮了一截','敲到腦袋了'],
-  bomb:['轟隆！','黑掉了','我變爆炸頭了','咳咳咳'],
-  bolt:['麻麻麻麻','滋滋滋','充電中…','頭髮豎起來了']
+  wear:['帥吧～','新衣服！','這件不錯','好看嗎？','看我的新造型']
 };
+
 function speak(kind,force){
   const n=performance.now();if(n<nextSpeak&&!force)return;
-  nextSpeak=n+(kind==='water'?1200:550);
+  nextSpeak=n+(kind==='water'?700:350);
   let [x,y]=toScreen(280,60);{const q=rot2(x-W/2,y-H/2,Wr);x=W/2+q[0];y=H/2+q[1];}
-  const L=LINES[kind];bubble.textContent=L[rnd()*L.length|0];
+  const L=(kind==='dodge'||kind==='wear'||rnd()<.5)?LINES[kind]:LINES.sorry;bubble.textContent=L[rnd()*L.length|0];
   bubble.style.left=cl(x,60,W-60)+'px';bubble.style.top=Math.max(40,y)+'px';
-  bubble.classList.add('show');clearTimeout(bubT);bubT=setTimeout(()=>bubble.classList.remove('show'),900);
+  bubble.classList.add('show');clearTimeout(bubT);bubT=setTimeout(()=>bubble.classList.remove('show'),1400);
 }
 function updateMeter(){
   $('#bar').style.width=stress+'%';
@@ -692,6 +710,7 @@ function spinStep(dt){
   if(sp>2.5){
     D.stun=Math.max(D.stun,1.2);D.hurt=Math.max(D.hurt,.8);D.rv=Wv*.6;D.dv+=(rnd()-.5)*900*dt;
     hurtStress(sp*dt*.8);spinAcc+=sp*dt;
+    {const n=performance.now();if(n-lastSpinVib>130){lastSpinVib=n;vib(Math.round(Math.min(40,10+sp*3)));}}
     if(spinAcc>TAU){spinAcc-=TAU;addHit(1);sfx.boing();speak('shake');}
   }
 }
@@ -707,6 +726,7 @@ function step(dt){
   shakeT=Math.max(0,shakeT-dt*3);
   if(D.zap>0){D.zap-=dt;D.th+=(rnd()-.5)*.09;D.om*=.9;}
   stepFx(dt);
+  if(D.hurt>.35)speak('sorry');
   // 水漬慢慢乾
   wctx.globalCompositeOperation='destination-out';wctx.fillStyle='rgba(0,0,0,.012)';wctx.fillRect(0,0,wet.width,wet.height);
   wctx.globalCompositeOperation='source-over';
@@ -882,6 +902,7 @@ function bolt(x,y){
   fxAdd({type:'mark',x,y,dur:.4,cb:()=>boltStrike(x,y)});sfx.pop();
 }
 function boltStrike(x,y){
+  torchFlash();
   const sx=x+(rnd()-.5)*120,pts=[[sx,-10]],n=9;
   for(let i=1;i<n;i++){const t=i/n;pts.push([sx+(x-sx)*t+(rnd()-.5)*60,-10+(y+10)*t]);}
   pts.push([x,y]);
@@ -897,6 +918,29 @@ function boltStrike(x,y){
   }else{wallctx.setTransform(DPR,0,0,DPR,0,0);scorch(wallctx,x,y,34,.5);}
 }
 
+/* 雷擊：手機手電筒閃爍（Android Chrome；只開手電筒，不拍照） */
+let torchTrack=null,torchBusy=false;
+async function enableTorch(){
+  if(torchTrack)return true;
+  if(torchBusy||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+  torchBusy=true;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const tr=st.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};
+    if(!caps.torch){tr.stop();return false;}
+    torchTrack=tr;return true;
+  }catch(e){return false;}
+  finally{torchBusy=false;}
+}
+function releaseTorch(){if(torchTrack){try{torchTrack.stop();}catch(e){}torchTrack=null;}}
+function torchFlash(){
+  if(!torchTrack)return;
+  let t=0;
+  [[1,60],[0,50],[1,40],[0,40],[1,110],[0,0]].forEach(([on,d])=>{
+    setTimeout(()=>{try{torchTrack.applyConstraints({advanced:[{torch:!!on}]});}catch(e){}},t);t+=d;
+  });
+}
+
 /* 搖一搖：手機感測器 + 電腦抓取 */
 let motionSeen=false,motionReady=false,lastShakeHit=0,swing=0,lastMoveT=0;
 function onMotion(e){
@@ -907,7 +951,7 @@ function onMotion(e){
   else{const g=e.accelerationIncludingGravity;if(!g)return;x=g.x;mag=Math.abs(Math.hypot(g.x,g.y,g.z)-9.8);}
   if(mag<7)return;
   const sg=Math.abs(x)>2?Math.sign(x):(rnd()<.5?-1:1);
-  Wv=cl(Wv+sg*mag*.12,-14,14);D.squash=Math.max(D.squash,.6);
+  Wv=cl(Wv+sg*mag*.12,-14,14);D.squash=Math.max(D.squash,.6);vib(30);
 }
 async function enableMotion(){
   if(motionReady)return true;
@@ -950,6 +994,13 @@ document.querySelectorAll('nav [data-mode]').forEach(b=>b.addEventListener('clic
   initAudio();mode=b.dataset.mode;
   document.querySelectorAll('nav [data-mode]').forEach(x=>x.classList.toggle('on',x===b));
   setHint();
+  if(mode!=='bolt')releaseTorch();
+  else if(matchMedia('(pointer:coarse)').matches){
+    enableTorch().then(ok=>{
+      if(mode!=='bolt')return;
+      toast(ok?'🔦 手電筒已就緒：閃電時手機會跟著閃！（只用手電筒，不會拍照）':'沒開成手電筒：需允許相機權限，且僅 Android Chrome 支援。畫面閃光照常',4200);
+    });
+  }
   if(mode==='shake'){
     const touch=matchMedia('(pointer:coarse)').matches;
     enableMotion().then(ok=>{
@@ -967,6 +1018,10 @@ $('#btnDodge').addEventListener('click',e=>{
   b.classList.toggle('on',dodgeLevel>0);
   b.firstChild.textContent=['😴','🏃','🔥'][dodgeLevel];b.lastChild.textContent=['不閃','普通','地獄'][dodgeLevel];
   toast(['它站著不動了，隨便打吧','閃避：普通','閃避：地獄！它會看到滑鼠就躲'][dodgeLevel]);
+});
+$('#btnHaptic').addEventListener('click',e=>{
+  hapticOn=!hapticOn;const b=e.currentTarget;b.classList.toggle('on',hapticOn);b.firstChild.textContent=hapticOn?'📳':'📴';
+  if(hapticOn){vib(60);if(!navigator.vibrate)toast('這個瀏覽器不支援震動；iPhone 會嘗試用觸覺回饋（iOS 17.4 以上）',3600);}
 });
 $('#btnSound').addEventListener('click',e=>{
   initAudio();sfxOn=!sfxOn;e.currentTarget.firstChild.textContent=sfxOn?'🔊':'🔇';
