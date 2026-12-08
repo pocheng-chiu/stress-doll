@@ -332,6 +332,17 @@ function tone(f0,f1,dur,vol,type){
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
 }
 let hapticOn=true,lastVib=0,lastSpinVib=0,iosLabel=null;
+function iosTick(){
+  if(!hapticOn||navigator.vibrate)return;
+  try{
+    if(!iosLabel){
+      iosLabel=document.createElement('label');
+      iosLabel.style.cssText='position:fixed;right:6px;bottom:6px;width:2px;height:2px;overflow:hidden;opacity:.02;pointer-events:none';
+      iosLabel.innerHTML='<input type="checkbox" switch>';document.body.appendChild(iosLabel);
+    }
+    iosLabel.click();
+  }catch(e){}
+}
 function vib(p){
   if(!hapticOn)return;
   const n=performance.now();
@@ -339,11 +350,7 @@ function vib(p){
   try{
     if(navigator.vibrate){navigator.vibrate(p);return;}
     const ticks=Math.min(3,Array.isArray(p)?Math.ceil(p.length/2):1);
-    if(!iosLabel){
-      iosLabel=document.createElement('label');iosLabel.style.cssText='position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none';
-      iosLabel.innerHTML='<input type="checkbox" switch>';document.body.appendChild(iosLabel);
-    }
-    for(let i=0;i<ticks;i++)setTimeout(()=>iosLabel.click(),i*70);
+    for(let i=0;i<ticks;i++){if(i)setTimeout(iosTick,i*70);else iosTick();}
   }catch(e){}
 }
 const sfx={
@@ -967,7 +974,7 @@ async function enableMotion(){
 /* ---------- 輸入 ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 cv.addEventListener('pointerdown',e=>{
-  initAudio();const p=pos(e);Object.assign(ptr,{x:p.x,y:p.y,down:true,inside:true});
+  initAudio();iosTick();const p=pos(e);Object.assign(ptr,{x:p.x,y:p.y,down:true,inside:true});
   cv.setPointerCapture(e.pointerId);
   if(['paint','pie','tomato','bomb','throw','bucket'].includes(mode))throwAt(mode,p.x,p.y);
   else if(mode==='punch')punch(p.x,p.y);
@@ -979,13 +986,14 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.inside=true;
+  if(ptr.down&&mode==='water'){const n=performance.now();if(n-lastVib>60){lastVib=n;iosTick();}}
   if(ptr.down&&mode==='shake'&&spinPrev!=null&&Math.hypot(p.x-W/2,p.y-H/2)>40){
     const a=Math.atan2(p.y-H/2,p.x-W/2),now=performance.now(),dt=Math.max(.008,(now-spinT)/1000);spinT=now;
     let d=a-spinPrev;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;spinPrev=a;
     Wr+=d;Wv=cl(Wv*.6+(d/dt)*.4,-14,14);
   }
 });
-const up=e=>{ptr.down=false;D.drag=false;spinPrev=null;if(e.pointerType!=='mouse')ptr.inside=false;};
+const up=e=>{iosTick();ptr.down=false;D.drag=false;spinPrev=null;if(e.pointerType!=='mouse')ptr.inside=false;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ptr.inside=false;});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
