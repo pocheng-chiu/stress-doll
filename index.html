@@ -75,9 +75,9 @@ footer{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--soft);
   <button data-mode="hammer"><span>🔨</span>鐵鎚</button>
   <button data-mode="bomb"><span>💣</span>炸彈</button>
   <button data-mode="bolt"><span>⚡</span>雷擊</button>
-  <button data-mode="shake"><span>📳</span>搖一搖</button>
+  <button data-mode="shake"><span>🌀</span>天旋地轉</button>
   <i class="sep"></i>
-  <button id="btnDodge" class="on"><span>🏃</span>閃避</button>
+  <button id="btnDodge" class="on"><span>🏃</span>普通</button>
   <button id="btnFace"><span>📷</span>換臉</button>
   <button id="btnReset"><span>🧽</span>重來</button>
   <button id="btnSound"><span>🔊</span>音效</button>
@@ -126,29 +126,33 @@ function resize(){
   const old=wall;wall=mk(cv.width,cv.height);wallctx=wall.getContext('2d');
   wallctx.drawImage(old,0,0,wall.width,wall.height);
   cx=W/2;cy=H*0.9;
-  S=Math.max(.3,Math.min(W/430,(cy-14)/(PY-40)));
+  S=Math.max(.25,.62*Math.min(W/430,(cy-14)/(PY-40)));
   if(!D.x)D.x=W/2;D.x=cl(D.x,60*S,W-60*S);cx=D.x;
 }
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 
 /* ---------- 狀態 ---------- */
-const D={th:0,om:0,squash:0,hurt:0,stun:0,zap:0,drag:false,x:0,jy:0,jv:0,dv:0,vx:0,ph:0,walk:1,wt:1,face:1};
-let dodgeOn=true,dodgeCd=0,dodged=0;
-let fx=[],shakeT=0;
+const D={th:0,om:0,squash:0,hurt:0,stun:0,zap:0,drag:false,x:0,jy:0,jv:0,dv:0,vx:0,ph:0,walk:1,wt:1,face:1,rot:0,rv:0,sy:1,duck:0,jumps:1,hopT:2};
+let dodgeLevel=1,dodgeCd=0,dodged=0;
+let fx=[],shakeT=0,Wr=0,Wv=0,spinAcc=0,spinPrev=null,spinT=0;
 const pick=a=>a[rnd()*a.length|0];
 let mode='water',stress=100,hits=0,faceImg=null,sfxOn=true,doneToast=false;
 const ptr={x:0,y:0,down:false,inside:false};
 let parts=[],balls=[],kick=0;
 const COLORS=['#ff4d6d','#ffd60a','#4cc9f0','#7ae582','#b388ff','#ff9f1c'];
 
+function rot2(x,y,a){const c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c];}
 function toLocal(x,y){
-  const dx=x-cx,dy=y-(cy-D.jy),c=Math.cos(-D.th),s=Math.sin(-D.th);
-  return [PX+(dx*c-dy*s)/S, PY+(dx*s+dy*c)/S];
+  let [a,b]=rot2(x-cx,y-(cy-D.jy),-D.th);
+  if(D.rot){const h=190*S;[a,b]=rot2(a,b+h,-D.rot);b-=h;}
+  return [PX+a/S,PY+b/(S*D.sy)];
 }
 function toScreen(lx,ly){
-  const dx=(lx-PX)*S,dy=(ly-PY)*S,c=Math.cos(D.th),s=Math.sin(D.th);
-  return [cx+dx*c-dy*s, cy-D.jy+dx*s+dy*c];
+  let a=(lx-PX)*S,b=(ly-PY)*S*D.sy;
+  if(D.rot){const h=190*S;[a,b]=rot2(a,b+h,D.rot);b-=h;}
+  [a,b]=rot2(a,b,D.th);
+  return [cx+a,cy-D.jy+b];
 }
 function inDoll(lx,ly){
   const hx=lx-200,hy=ly-150;
@@ -206,7 +210,7 @@ const LINES={
   water:['噗哇～','好冰啊！','哈啾！','我又不是花園啦','洗澡時間？'],
   paint:['哎唷！','我的臉啦～','不要啦 QQ','變花貓了','嗚嗚…'],
   dodge:['嘿嘿沒打到～','太慢了！','哼，打不到我','閃～','你瞄準點啦','哇好險！'],
-  shake:['好暈喔～','地震啦！','啊啊啊啊','別搖了啦','天旋地轉'],
+  shake:['世界在轉！','好暈喔～','地震啦！','啊啊啊啊','別搖了啦','天旋地轉'],
   throw:['好痛！','誰丟的啦','我的頭！'],
   bucket:['好冷！','落湯雞…','噗哈！'],
   pie:['呸呸呸','好甜…','奶油進眼睛了','嗚嗚我的臉'],
@@ -219,7 +223,7 @@ const LINES={
 function speak(kind,force){
   const n=performance.now();if(n<nextSpeak&&!force)return;
   nextSpeak=n+(kind==='water'?1200:550);
-  const [x,y]=toScreen(280,60);
+  let [x,y]=toScreen(280,60);{const q=rot2(x-W/2,y-H/2,Wr);x=W/2+q[0];y=H/2+q[1];}
   const L=LINES[kind];bubble.textContent=L[rnd()*L.length|0];
   bubble.style.left=cl(x,60,W-60)+'px';bubble.style.top=Math.max(40,y)+'px';
   bubble.classList.add('show');clearTimeout(bubT);bubT=setTimeout(()=>bubble.classList.remove('show'),900);
@@ -248,7 +252,7 @@ function setHint(){
     hammer:'點一下，敲它的頭！',
     bomb:'點一下，丟炸彈（點哪爆哪）！',
     bolt:'點一下，召喚閃電！',
-    shake:touch?'搖一搖手機，或用手指抓住人偶甩！':'用滑鼠抓住人偶，甩來甩去！（手機可直接搖）'
+    shake:touch?'搖手機，或用手指在畫面上畫圈，讓世界天旋地轉！':'用滑鼠在畫面上畫圈轉動世界！（手機可直接搖）'
   }[mode];
 }
 
@@ -344,24 +348,30 @@ function drawDoll(t){
 }
 
 /* 閃避：被攻擊前有機會側身衝刺或跳起來 */
-function maybeDodge(tx,ty){
-  if(!dodgeOn||dodgeCd>0||D.drag||D.stun>.6||rnd()>.55)return false;
+function maybeDodge(tx,ty,p){
+  if(!dodgeLevel||dodgeCd>0||D.drag||D.stun>.6)return false;
+  if(rnd()>(p!=null?p:[0,.55,.85][dodgeLevel]))return false;
   const [bx,by]=toScreen(200,320);
-  if(Math.hypot(bx-tx,by-ty)>240*S)return false;
-  const sc=Math.max(.6,S),m=110*S;
+  if(Math.hypot(bx-tx,by-ty)>330*S)return false;
+  const sc=Math.max(.75,S*1.5),m=110*S,air=D.jy>6;
   let d=Math.abs(bx-tx)<20?(rnd()<.5?-1:1):Math.sign(bx-tx);
-  const cornered=(D.x<m&&d<0)||(D.x>W-m&&d>0);
-  if(cornered)d=-d;
-  dodgeCd=.7;dodged++;
-  if(rnd()<.5&&D.jy<=0){D.jv=850*sc;D.dv=d*350*sc;}
-  else{D.dv=d*1100*sc;D.om+=d*4;}
+  if((D.x<m&&d<0)||(D.x>W-m&&d>0))d=-d;
+  const opts=air?(D.jumps>0?['air','dash']:['dash']):['dash','jump','duck','flip','roll'];
+  const mv=pick(opts);
+  if(mv==='dash'){D.dv=d*1100*sc;D.om+=d*4;}
+  else if(mv==='jump'){D.jv=950*sc;D.dv=d*350*sc;}
+  else if(mv==='air'){D.jumps=0;D.jv=900*sc;D.dv=d*400*sc;}
+  else if(mv==='duck'){D.duck=.7;D.dv=d*200*sc;}
+  else if(mv==='flip'){D.jv=1000*sc;D.dv=d*600*sc;D.rv=d*TAU/.75;}
+  else{D.jv=300*sc;D.dv=d*1300*sc;D.rv=d*TAU/.4;}
+  dodgeCd=dodgeLevel===2?.4:.7;dodged++;
   speak('dodge',true);updateMeter();
   return true;
 }
 
-const ICON={pie:'🥧',tomato:'🍅',bomb:'💣',punch:'🥊',hammer:'🔨',bolt:'⚡',throw:'🎳',bucket:'🪣'};
+const ICON={pie:'🥧',tomato:'🍅',bomb:'💣',punch:'🥊',hammer:'🔨',bolt:'⚡',throw:'🎳',bucket:'🪣',shake:'🌀'};
 function drawGunAndAim(){
-  if(mode==='shake'||!(ptr.inside||ptr.down))return;
+  if(!(ptr.inside||ptr.down))return;
   if(ICON[mode]){
     ctx.font='44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(ICON[mode],ptr.x,ptr.y);return;
@@ -382,19 +392,24 @@ function render(t){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   ctx.save();
   if(shakeT>0)ctx.translate((rnd()-.5)*18*shakeT,(rnd()-.5)*18*shakeT);
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Wr);ctx.translate(-W/2,-H/2);
+  ctx.fillStyle='rgba(255,170,200,.2)';ctx.beginPath();
+  for(let y=-H;y<cy-20;y+=70)for(let x=-W;x<2*W;x+=70){const ox=x+(((y/70)|0)&1?35:0);ctx.moveTo(ox+6,y);ctx.arc(ox,y,6,0,TAU);}
+  ctx.fill();
   ctx.drawImage(wall,0,0,W,H);
   // 地板
   const fg=ctx.createLinearGradient(0,cy-8,0,H);fg.addColorStop(0,'#f6d9e4');fg.addColorStop(1,'#eec4d6');
-  ctx.fillStyle=fg;ctx.fillRect(0,cy-8,W,H-cy+8);
-  ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(0,cy-8,W,2);
+  ctx.fillStyle=fg;ctx.fillRect(-2*W,cy-8,5*W,3*H);
+  ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-2*W,cy-8,5*W,2);
   // 影子
   ctx.fillStyle='rgba(80,50,90,.2)';ctx.beginPath();
   ctx.ellipse(cx+D.th*60*S,cy+2,100*S*(1-Math.abs(D.th)*.12)*(1-D.jy/500),12*S,0,0,TAU);ctx.fill();
   // 人偶
   drawDoll(t);
   ctx.save();ctx.translate(cx,cy-D.jy);ctx.rotate(D.th);
+  if(D.rot){ctx.translate(0,-190*S);ctx.rotate(D.rot);ctx.translate(0,190*S);}
   const bob=Math.sin(t*2)*.006;
-  ctx.scale(1+D.squash*.06,1-D.squash*.08+bob);ctx.scale(S,S);ctx.translate(-PX,-PY);
+  ctx.scale(1+D.squash*.06,(1-D.squash*.08+bob)*D.sy);ctx.scale(S,S);ctx.translate(-PX,-PY);
   ctx.drawImage(layer,0,0,LW,LH);
   if(D.stun>0){
     ctx.globalAlpha=Math.min(1,D.stun*1.5);ctx.font='30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -412,6 +427,7 @@ function render(t){
   ctx.globalAlpha=1;
   for(const b of balls)drawBall(b);
   drawFx();
+  ctx.restore();
   drawGunAndAim();
   ctx.restore();
 }
@@ -489,11 +505,21 @@ function scorch(c,x,y,r,a){
 /* ---------- 物理 ---------- */
 function push(imp){D.om=cl(D.om+imp,-12,12);D.dv=cl(D.dv+imp*(Math.abs(imp)>1?60:20),-900,900);}
 function move(dt){
-  const sc=Math.max(.6,S),m=95*S;
-  if(D.jy>0||D.jv>0){D.jy+=D.jv*dt;D.jv-=2600*sc*dt;if(D.jy<=0){D.jy=0;if(D.jv<-200)D.squash=Math.max(D.squash,.5);D.jv=0;}}
+  const sc=Math.max(.75,S*1.5),m=95*S;
+  if(D.jy>0||D.jv>0){D.jy+=D.jv*dt;D.jv-=2600*sc*dt;if(D.jy<=0){D.jy=0;if(D.jv<-200)D.squash=Math.max(D.squash,.5);D.jv=0;D.rot=0;D.rv=0;D.jumps=1;}}
+  if(D.rv){D.rot+=D.rv*dt;if(Math.abs(D.rot)>=TAU){D.rot=0;if(Math.abs(Wv)<=2.5)D.rv=0;}}
+  D.duck=Math.max(0,D.duck-dt);D.sy+=((D.duck>0?.6:1)-D.sy)*Math.min(1,dt*20);
   dodgeCd=Math.max(0,dodgeCd-dt);
+  // 自己隨機跳一下
+  D.hopT-=dt;
+  if(D.hopT<=0){D.hopT=1.5+rnd()*3.5;if(D.jy<=0&&D.stun<.4&&!D.drag&&dodgeLevel)D.jv=(450+rnd()*250)*sc;}
+  // 滑鼠靠近就警覺閃開
+  if(dodgeLevel&&ptr.inside&&!ptr.down&&!D.drag&&mode!=='water'&&mode!=='shake'&&dodgeCd<=0){
+    const [bx,by]=toScreen(200,320);
+    if(Math.hypot(bx-ptr.x,by-ptr.y)<140*S&&rnd()<dt*(dodgeLevel===2?2.2:.7))maybeDodge(ptr.x,ptr.y,1);
+  }
   const busy=D.drag;let flee=0,wv=0;
-  if(dodgeOn&&mode==='water'&&ptr.down&&!busy&&D.stun<.6){
+  if(dodgeLevel&&mode==='water'&&ptr.down&&!busy&&D.stun<.6){
     const d=D.x-ptr.x;
     if(Math.abs(d)<240*S){
       flee=d>=0?1:-1;
@@ -506,14 +532,27 @@ function move(dt){
   D.wt-=dt;
   if(D.wt<=0){D.walk=rnd()<.25?0:(rnd()<.5?-1:1);D.wt=1.2+rnd()*2.6;}
   if(D.x<m)D.walk=1;else if(D.x>W-m)D.walk=-1;
-  if(!busy){wv=flee?flee*250*sc:D.walk*85*sc;if(D.stun>.4)wv*=.2;if(D.jy>0)wv*=.3;}
+  if(!busy){wv=flee?flee*(dodgeLevel===2?320:250)*sc:D.walk*85*sc;if(D.stun>.4)wv*=.2;if(D.jy>0)wv*=.3;}
   const v=wv+(busy?0:D.dv);
   D.x=cl(D.x+v*dt,60*S,W-60*S);D.dv*=Math.exp(-6*dt);D.vx=v;
   if(Math.abs(wv)>1)D.face=wv>0?1:-1;else if(Math.abs(D.dv)>60)D.face=D.dv>0?1:-1;
   D.ph+=Math.abs(v)*dt*.045;cx=D.x;
 }
+function spinStep(dt){
+  if(mode!=='shake'){Wv=0;Wr+=(Math.round(Wr/TAU)*TAU-Wr)*Math.min(1,dt*8);}
+  else if(!ptr.down||spinPrev==null){
+    Wr+=Wv*dt;Wv*=Math.exp(-.9*dt);
+    if(Math.abs(Wv)<.7){Wr+=(Math.round(Wr/TAU)*TAU-Wr)*Math.min(1,dt*2.5);Wv*=Math.exp(-3*dt);}
+  }
+  const sp=Math.abs(Wv);
+  if(sp>2.5){
+    D.stun=Math.max(D.stun,1.2);D.hurt=Math.max(D.hurt,.8);D.rv=Wv*.6;D.dv+=(rnd()-.5)*900*dt;
+    hurtStress(sp*dt*.8);spinAcc+=sp*dt;
+    if(spinAcc>TAU){spinAcc-=TAU;addHit(1);sfx.boing();speak('shake');}
+  }
+}
 function step(dt){
-  move(dt);
+  move(dt);spinStep(dt);
   if(!D.drag){
     D.om+=(-60*D.th-2.0*D.om)*dt;D.th+=D.om*dt;
     if(Math.abs(D.th)>.8){D.th=Math.sign(D.th)*.8;D.om*=-.4;}
@@ -722,20 +761,18 @@ function onMotion(e){
   if(a&&a.x!=null){x=a.x;mag=Math.hypot(a.x,a.y||0,a.z||0);}
   else{const g=e.accelerationIncludingGravity;if(!g)return;x=g.x;mag=Math.abs(Math.hypot(g.x,g.y,g.z)-9.8);}
   if(mag<7)return;
-  push(cl(x,-30,30)*.3+(rnd()-.5));
-  D.hurt=1;D.squash=Math.max(D.squash,.6);hurtStress(mag*.03);
-  const n=performance.now();
-  if(n-lastShakeHit>300){lastShakeHit=n;addHit(1);sfx.boing();speak('shake');}
+  const sg=Math.abs(x)>2?Math.sign(x):(rnd()<.5?-1:1);
+  Wv=cl(Wv+sg*mag*.12,-14,14);D.squash=Math.max(D.squash,.6);
 }
 async function enableMotion(){
   if(motionReady)return;
   try{
     if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
       const r=await DeviceMotionEvent.requestPermission();
-      if(r!=='granted'){toast('沒有取得感測器權限，改用手指甩動人偶吧');return;}
+      if(r!=='granted'){toast('沒有取得感測器權限，改用手指在畫面上畫圈吧');return;}
     }
     window.addEventListener('devicemotion',onMotion);motionReady=true;
-  }catch(e){toast('這個裝置/網址無法使用感測器（需 https），改用手指甩動人偶吧',3200);}
+  }catch(e){toast('這個裝置/網址無法使用感測器（需 https），改用手指在畫面上畫圈吧',3200);}
 }
 
 /* ---------- 輸入 ---------- */
@@ -748,22 +785,18 @@ cv.addEventListener('pointerdown',e=>{
   else if(mode==='hammer')hammer(p.x,p.y);
   else if(mode==='bolt')bolt(p.x,p.y);
   else if(mode==='shake'){
-    const [lx,ly]=toLocal(p.x,p.y);
-    if(inDoll(lx,ly)){D.drag=true;lastMoveT=performance.now();swing=0;}
+    spinPrev=Math.atan2(p.y-H/2,p.x-W/2);spinT=performance.now();Wv=0;
   }
 });
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.inside=true;
-  if(D.drag){
-    const now=performance.now(),dt=Math.max(.008,(now-lastMoveT)/1000);lastMoveT=now;
-    const nt=cl(Math.atan2(p.x-cx,Math.max(cy-p.y,40)),-.8,.8);
-    const d=nt-D.th;D.om=cl(D.om*.5+(d/dt)*.5,-12,12);D.th=nt;
-    D.hurt=.8;D.squash=Math.max(D.squash,.3);
-    swing+=Math.abs(d);hurtStress(Math.abs(d)*3);
-    if(swing>1.6){swing=0;addHit(1);sfx.boing();speak('shake');}
+  if(ptr.down&&mode==='shake'&&spinPrev!=null&&Math.hypot(p.x-W/2,p.y-H/2)>40){
+    const a=Math.atan2(p.y-H/2,p.x-W/2),now=performance.now(),dt=Math.max(.008,(now-spinT)/1000);spinT=now;
+    let d=a-spinPrev;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;spinPrev=a;
+    Wr+=d;Wv=cl(Wv*.6+(d/dt)*.4,-14,14);
   }
 });
-const up=e=>{ptr.down=false;D.drag=false;if(e.pointerType!=='mouse')ptr.inside=false;};
+const up=e=>{ptr.down=false;D.drag=false;spinPrev=null;if(e.pointerType!=='mouse')ptr.inside=false;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ptr.inside=false;});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -774,7 +807,10 @@ document.querySelectorAll('nav [data-mode]').forEach(b=>b.addEventListener('clic
   setHint();if(mode==='shake')enableMotion();
 }));
 $('#btnDodge').addEventListener('click',e=>{
-  dodgeOn=!dodgeOn;e.currentTarget.classList.toggle('on',dodgeOn);toast(dodgeOn?'它會閃躲了，加油抓到它！':'它站著不閃了，隨便打吧');
+  dodgeLevel=(dodgeLevel+1)%3;const b=e.currentTarget;
+  b.classList.toggle('on',dodgeLevel>0);
+  b.firstChild.textContent=['😴','🏃','🔥'][dodgeLevel];b.lastChild.textContent=['不閃','普通','地獄'][dodgeLevel];
+  toast(['它站著不動了，隨便打吧','閃避：普通','閃避：地獄！它會看到滑鼠就躲'][dodgeLevel]);
 });
 $('#btnSound').addEventListener('click',e=>{
   initAudio();sfxOn=!sfxOn;e.currentTarget.firstChild.textContent=sfxOn?'🔊':'🔇';
@@ -783,7 +819,7 @@ $('#btnReset').addEventListener('click',()=>{
   sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,splat.width,splat.height);
   wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,wet.width,wet.height);
   wallctx.setTransform(1,0,0,1,0,0);wallctx.clearRect(0,0,wall.width,wall.height);
-  parts=[];balls=[];dodged=0;D.dv=0;D.om=0;D.th=0;stress=100;hits=0;waterCount=0;doneToast=false;updateMeter();
+  parts=[];balls=[];dodged=0;Wr=0;Wv=0;D.dv=0;D.om=0;D.th=0;stress=100;hits=0;waterCount=0;doneToast=false;updateMeter();
   toast('洗乾淨了，壓力也重新計算 ✨');
 });
 
