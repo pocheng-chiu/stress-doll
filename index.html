@@ -111,7 +111,7 @@ input[type=range]{width:100%;accent-color:var(--pink);margin:8px 0 16px}
 
 <nav class="dock">
   <div class="weapons"><button data-mode="water" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2 2.2"/></svg><em>水槍</em></button><button data-mode="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.8 3.2 3.6-.9-1 3.6 3.1 2-3.1 2 1 3.6-3.6-.9L12 20.5l-1.8-3.2-3.6.9 1-3.6-3.1-2 3.1-2-1-3.6 3.6.9z"/></svg><em>漆彈</em></button><button data-mode="throw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="10" cy="9.5" r=".8"/><circle cx="13.5" cy="9" r=".8"/><circle cx="12" cy="12.5" r=".8"/></svg><em>丟東西</em></button><button data-mode="bucket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.6 12H6.6z"/><path d="M8 8a4 4 0 0 1 8 0"/><path d="M6.5 13h11"/></svg><em>水桶</em></button><button data-mode="pie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15h17l-1.8 5H5.3z"/><path d="M4.5 15a7.5 6 0 0 1 15 0"/></svg><em>奶油派</em></button><button data-mode="tomato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7"/><path d="M9 7l3 2 3-2M12 9V4.5"/></svg><em>番茄蛋</em></button><button data-mode="punch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0v3.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M9 20.5v1.5h6v-1.5M6.5 12.5H4.5"/></svg><em>拳擊</em></button><button data-mode="slap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7"/><path d="M8 12l-1.5-1.8a1.5 1.5 0 0 0-2.3 2l3.8 5.3c1 1.6 2.6 2.5 4.5 2.5H14a4 4 0 0 0 4-4v-3"/></svg><em>巴掌</em></button><button data-mode="hammer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l7 7-3 3-7-7z"/><path d="M11 9.5L4.5 16a2.1 2.1 0 0 0 3 3l6.5-6.5"/></svg><em>鐵鎚</em></button><button data-mode="bomb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="14" r="6.5"/><path d="M15.5 9.5l2.5-2.5M18 5l.5-1.5M19.5 7l1.5-.5"/></svg><em>炸彈</em></button><button data-mode="bolt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 14h6l-1 7.5 8-11.5h-6z"/></svg><em>雷擊</em></button><button data-mode="shake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg><em>天旋地轉</em></button></div>
-  <div class="tools"><button id="btnDodge" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 2.7v5.8c0 4.7-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.8-7.5-9.5V5.7z"/></svg><em>普通</em></button><button id="btnWear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5L3 6.5l2 4 3-1v10.5h8V9.5l3 1 2-4-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg><em>換裝</em></button><button id="btnFace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><em>換臉</em></button><button id="btnReconcile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-4.8-8-10.8A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><em>和好</em></button><button id="btnVac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2.5"/></svg><em>吸塵</em></button><button id="btnHaptic" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/></svg><em>震動</em></button><button id="btnSound" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><em>音效</em></button><button id="btnReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4v4.5H9"/></svg><em>重來</em></button></div>
+  <div class="tools"><button id="btnDodge" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 2.7v5.8c0 4.7-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.8-7.5-9.5V5.7z"/></svg><em>普通</em></button><button id="btnWear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5L3 6.5l2 4 3-1v10.5h8V9.5l3 1 2-4-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg><em>換裝</em></button><button id="btnFace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><em>換臉</em></button><button id="btnReconcile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-4.8-8-10.8A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><em>和好</em></button><button id="btnVac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2.5"/></svg><em>吸塵</em></button><button id="btnHaptic" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/></svg><em>震動</em></button><button id="btnSound" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><em>音效</em></button><button id="btnMusic" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg><em>音樂</em></button><button id="btnReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4v4.5H9"/></svg><em>重來</em></button></div>
 </nav>
 
 <input type="file" id="file" accept="image/*" hidden>
@@ -195,7 +195,7 @@ window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 
 /* ---------- 狀態 ---------- */
-const D={th:0,om:0,squash:0,hurt:0,stun:0,zap:0,drag:false,x:0,jy:0,jv:0,dv:0,vx:0,ph:0,walk:1,wt:1,face:1,rot:0,rv:0,sy:1,duck:0,jumps:1,hopT:2,fall:0,fallDir:1,lie:0};
+const D={expr:'',exprT:0,th:0,om:0,squash:0,hurt:0,stun:0,zap:0,drag:false,x:0,jy:0,jv:0,dv:0,vx:0,ph:0,walk:1,wt:1,face:1,rot:0,rv:0,sy:1,duck:0,jumps:1,hopT:2,fall:0,fallDir:1,lie:0};
 let dodgeLevel=1,dodgeCd=0,dodged=0;
 let fx=[],shakeT=0,Wr=0,Wv=0,spinAcc=0,spinPrev=null,spinT=0;
 const pick=a=>a[rnd()*a.length|0];
@@ -354,14 +354,14 @@ function buildWardrobe(){
     const box=$(sel);
     for(const k in data){
       const b=document.createElement('button');b.dataset.k=k;b.textContent=data[k].n;
-      b.addEventListener('click',()=>{outfit[key]=k;saveOutfit();refresh();D.squash=Math.max(D.squash,.5);speak('wear',true);});
+      b.addEventListener('click',()=>{outfit[key]=k;saveOutfit();refresh();D.squash=Math.max(D.squash,.5);setExpr('happy',.9);speak('wear',true);});
       box.appendChild(b);
     }
   }
   refresh();
   $('#wearRandom').addEventListener('click',()=>{
     outfit={clothes:pick(Object.keys(CLOTHES)),hat:pick(Object.keys(HATS)),acc:pick(Object.keys(ACCS))};
-    saveOutfit();refresh();D.squash=Math.max(D.squash,.5);speak('wear',true);
+    saveOutfit();refresh();D.squash=Math.max(D.squash,.5);setExpr('happy',.9);speak('wear',true);
   });
   const toggle=()=>{const w=$('#wardrobe');w.hidden=!w.hidden;$('#btnWear').classList.toggle('on',!w.hidden);};
   $('#btnWear').addEventListener('click',toggle);$('#wearDone').addEventListener('click',toggle);
@@ -611,6 +611,7 @@ function drawDoll(t){
     }
     c.fillStyle='rgba(255,120,145,.45)';ell(c,126,186,20,12);ell(c,274,186,20,12);
   }
+  drawExpr(c,t);
   // 眼淚
   if(D.hurt>.2){
     c.fillStyle='rgba(120,200,255,.92)';
@@ -849,7 +850,7 @@ function spinStep(dt){
   }
   const sp=Math.abs(Wv);
   if(sp>2.5){
-    D.stun=Math.max(D.stun,1.2);D.hurt=Math.max(D.hurt,.8);D.rv=Wv*.6;D.dv+=(rnd()-.5)*900*dt;
+    D.stun=Math.max(D.stun,1.2);D.hurt=Math.max(D.hurt,.8);D.rv=Wv*.6;setExpr('dizzy',.5);D.dv+=(rnd()-.5)*900*dt;
     hurtStress(sp*dt*.8);spinAcc+=sp*dt;
     {const n=performance.now();if(n-lastSpinVib>130){lastSpinVib=n;vib(Math.round(Math.min(40,10+sp*3)));noise(.2,'bandpass',450+sp*60,.14,.8);}}
     if(spinAcc>TAU){spinAcc-=TAU;addHit(1);sfx.boing();speak('shake');}
@@ -866,6 +867,7 @@ function step(dt){
   D.squash=Math.max(0,D.squash-dt*4);kick=Math.max(0,kick-dt*8);
   shakeT=Math.max(0,shakeT-dt*3);
   if(D.zap>0){D.zap-=dt;D.th+=(rnd()-.5)*.09;D.om*=.9;}
+  D.exprT=Math.max(0,D.exprT-dt);
   stepFx(dt);stepMotes(dt);comboStep(dt);stepLitter(dt);stepVac(dt);
   if(D.hurt>.35)speak('sorry');
   // 水漬慢慢乾
@@ -909,7 +911,7 @@ function waterHit(p,lx,ly){
   wctx.fillStyle='rgba(255,255,255,.5)';wctx.beginPath();wctx.arc(lx-r*.3,ly-r*.3,r*.3,0,TAU);wctx.fill();
   for(let i=0;i<3;i++){const a=-Math.PI/2+(rnd()-.5)*2.6,s=150+rnd()*280;
     parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,r:1.5+rnd()*2.5,kind:1});}
-  washAt(lx,ly);sfx.water();hurtStress(.1);speak('water');
+  setExpr('wet',.6);washAt(lx,ly);sfx.water();hurtStress(.1);speak('water');
   if(++waterCount%12===0)addHit(1);
 }
 
@@ -953,7 +955,7 @@ function paintImpact(b){
     decorate(sctx,b,lx,ly,1);
     push(dirOf(b.vx)*5.5*cl((PY-ly)/300,.3,1.4));
     D.hurt=1;D.stun=1;D.squash=1;
-    sfx.splat();hurtStress(spec.hurt);addHit(1);speak(b.kind);
+    setExpr('yuck',1.2);sfx.splat();hurtStress(spec.hurt);addHit(1);speak(b.kind);
   }else{
     wallctx.setTransform(DPR,0,0,DPR,0,0);
     if(soft){wallctx.shadowColor='rgba(110,70,30,.45)';wallctx.shadowBlur=5;}
@@ -968,7 +970,7 @@ function itemHit(b,lx,ly,hit){
   const dir=b.vx>=0?1:-1;
   spawnLitter({type:'emoji',e:b.sub,x:b.tx,h:Math.max(0,cy-b.ty),vh:hit?500+rnd()*250:150,vx:hit?-dir*(250+rnd()*200):dir*60,rot:b.rot,vr:(rnd()-.5)*14});
   if(hit){
-    push(dirOf(b.vx)*8*cl((PY-ly)/300,.4,1.4));injure('throw',lx,ly);
+    push(dirOf(b.vx)*8*cl((PY-ly)/300,.4,1.4));injure('throw',lx,ly);setExpr('pain',1.1);
     D.hurt=1;D.stun=1.6;D.squash=1.4;shakeT=Math.max(shakeT,.5);
     fxAdd({type:'ring',x:b.tx,y:b.ty,dur:.35,r:80,col:'#ff8fab'});
     fxText(pick(['咚！','砰！','哐啷！','正中紅心']),b.tx,b.ty-30,'#ff5d73',40);
@@ -990,7 +992,7 @@ function bucketHit(b,lx,ly,hit){
       if(!inDoll(x,y))continue;n++;const r=14+rnd()*18;
       wctx.fillStyle='rgba(120,200,255,.5)';wctx.beginPath();wctx.arc(x,y,r,0,TAU);wctx.fill();
       wctx.fillStyle='rgba(255,255,255,.45)';wctx.beginPath();wctx.arc(x-r*.3,y-r*.3,r*.3,0,TAU);wctx.fill();}
-    push(dirOf(b.vx)*7);D.hurt=1;D.stun=1;D.squash=1.2;shakeT=Math.max(shakeT,.3);
+    push(dirOf(b.vx)*7);D.hurt=1;D.stun=1;D.squash=1.2;setExpr('wet',2);shakeT=Math.max(shakeT,.3);
     hurtStress(5);addHit(1);speak('water');
   }
 }
@@ -1011,7 +1013,7 @@ function explode(b,lx,ly,hit){
   const [bx,by]=toScreen(200,330),dist=Math.hypot(bx-x,by-y);
   if(hit||dist<260*S){
     push((bx>=x?1:-1)*(hit?11:7));D.hurt=1;D.stun=2;D.squash=1.5;
-    if(hit){sootctx.setTransform(LS,0,0,LS,0,0);scorch(sootctx,lx,ly,80,.92);sootLevel=1;injure('bomb',lx,ly);}
+    if(hit){sootctx.setTransform(LS,0,0,LS,0,0);scorch(sootctx,lx,ly,80,.92);sootLevel=1;injure('bomb',lx,ly);setExpr('burn',1.8);}
     hurtStress(10);addHit(2);speak('bomb');
   }
 }
@@ -1024,7 +1026,7 @@ function punch(x,y){
 function punchHit(x,y,sx){
   const [lx,ly]=toLocal(x,y),hit=inDoll(lx,ly);
   if(hit){
-    push(-sx*9*cl((PY-ly)/280,.4,1.4));injure('punch',lx,ly);D.hurt=1;D.stun=1.6;D.squash=1.2;shakeT=Math.max(shakeT,.7);
+    push(-sx*9*cl((PY-ly)/280,.4,1.4));injure('punch',lx,ly);setExpr('pain',1.1);D.hurt=1;D.stun=1.6;D.squash=1.2;shakeT=Math.max(shakeT,.7);
     fxAdd({type:'ring',x,y,dur:.35,r:90,col:'#ff4d6d'});
     fxText(pick(['POW!','BAM!','啪！','拳拳到肉']),x,y-40,'#ff4d6d',48);
     sfx.thud();hurtStress(5);addHit(1);speak('punch');
@@ -1038,7 +1040,7 @@ function hammer(x,y){
     fxAdd({type:'ring',x,y,dur:.35,r:70,col:'#ff5d73'});
     shakeT=Math.max(shakeT,.5);sfx.bonk();
     if(hit){
-      push((rnd()<.5?-1:1)*3.5);D.hurt=1;D.stun=1.6;D.squash=2.2;injure('hammer',lx,ly);
+      push((rnd()<.5?-1:1)*3.5);D.hurt=1;D.stun=1.6;D.squash=2.2;injure('hammer',lx,ly);setExpr('pain',1.1);
       fxText(pick(['BONK!','咚！','啪！']),x,y-30,'#ff5d73',46);
       hurtStress(5);addHit(1);speak('hammer');
     }
@@ -1059,7 +1061,7 @@ function boltStrike(x,y){
   shakeT=.8;sfx.zap();
   const [lx,ly]=toLocal(x,y);
   if(inDoll(lx,ly)){
-    D.zap=.9;D.hurt=1;D.stun=2.2;D.squash=.8;
+    D.zap=.9;D.hurt=1;D.stun=2.2;D.squash=.8;setExpr('zap',1.2);
     sootctx.setTransform(LS,0,0,LS,0,0);scorch(sootctx,lx,ly,28,.6);sootLevel=Math.max(sootLevel,.4);
     fxText(pick(['滋滋滋','麻！']),x,y-40,'#e0a800',44);
     hurtStress(6);addHit(1);speak('bolt');
@@ -1313,7 +1315,7 @@ function drawSoaps(t){
   }
 }
 function slip(sp,dir){
-  D.fall=1.6;D.fallDir=dir;D.dv=dir*700*Math.max(.75,S*1.5);D.stun=2;D.hurt=1;D.squash=1.2;shakeT=Math.max(shakeT,.5);
+  setExpr('dizzy',1.8);D.fall=1.6;D.fallDir=dir;D.dv=dir*700*Math.max(.75,S*1.5);D.stun=2;D.hurt=1;D.squash=1.2;shakeT=Math.max(shakeT,.5);
   const sx=sp.f*W;
   for(let i=0;i<14;i++)parts.push({x:sx+(rnd()-.5)*sp.w*S,y:cy-6,vx:(rnd()-.5)*160,vy:-60-rnd()*140,life:1.3,decay:.8,r:3+rnd()*6,kind:1,col:'rgba(255,255,255,.75)',g:-30});
   fxText('滑倒！',sx,cy-60*S-30,'#cdb68a',38);
@@ -1352,6 +1354,7 @@ function reconcile(){
   litter.length=0;injuries=0;sootLevel=0;D.fall=0;D.jv=700*Math.max(.75,S*1.5);D.stun=0;D.hurt=0;D.om=0;
   const [bx,by]=toScreen(200,220);
   for(let i=0;i<9;i++)fxAdd({type:'heart',x:bx+(rnd()-.5)*120,y:by+(rnd()-.5)*60,vx:(rnd()-.5)*50,vy:-60-rnd()*90,dur:1.6+rnd()*.6,size:18+rnd()*16});
+  setExpr('happy',2.5);
   speak('reconcile',true);
   toast('和好了。壓力放下，晚餐吃好一點。',3200);
 }
@@ -1399,7 +1402,7 @@ const slider=$('#slider'),LVL=['還行','還行','有點悶','有點悶','快冒
 const syncLvl=()=>{$('#sliderVal').textContent=slider.value;$('#lvlTxt').textContent=LVL[slider.value-1];};
 slider.addEventListener('input',syncLvl);syncLvl();
 function startSession(){
-  initAudio();
+  initAudio();musAllowed=true;startMusic();
   stressStart=Math.max(10,(+slider.value)*10);stress=stressStart;
   tagText=$('#tagInput').value.trim().slice(0,12);
   MILES.forEach(m=>m.done=false);updateMeter();$('#intro').hidden=true;
@@ -1516,7 +1519,7 @@ function slapHit(x,y,sx){
   const [lx,ly]=toLocal(x,y),hit=inDoll(lx,ly);
   if(hit){
     push(-sx*7);D.om+=-sx*5;D.hurt=1;D.stun=2;D.squash=.9;shakeT=Math.max(shakeT,.6);
-    injure('slap',lx,ly);
+    injure('slap',lx,ly);setExpr('dizzy',1.6);
     fxAdd({type:'ring',x,y,dur:.3,r:100,col:'#ff4d6d'});
     fxText(pick(['啪！','啪啪！','一巴掌']),x,y-40,'#ff4d6d',52);
     sfx.slap();hurtStress(5);addHit(1);speak('slap');
@@ -1531,6 +1534,116 @@ function handprint(lx,ly,d){
 }
 
 $('#btnVac').addEventListener('click',()=>startVacuum());
+/* ---------- 被打的表情（疊在照片臉上） ---------- */
+let skinFor=undefined,skinRGB=[232,184,150];
+function skinOf(){
+  if(skinFor===faceImg)return skinRGB;
+  skinFor=faceImg;
+  try{
+    const t=mk(8,8),x=t.getContext('2d');x.drawImage(faceImg,80,130,160,120,0,0,8,8);
+    const d=x.getImageData(2,2,4,4).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+    skinRGB=[r/n|0,g/n|0,b/n|0];
+  }catch(e){}
+  return skinRGB;
+}
+function setExpr(type,dur){D.expr=type;D.exprT=dur;}
+function drawExpr(c,t){
+  if(!faceImg)return;
+  const e=D.exprT>0?D.expr:(D.hurt>.3?'cry':'');
+  if(!e)return;
+  const [r,g,b]=skinOf(),sk=a=>'rgba('+r+','+g+','+b+','+a+')';
+  const EX=[162,238],EY=144,MX=200,MY=198;
+  const patch=(x,y,rad)=>{const gr=c.createRadialGradient(x,y,rad*.35,x,y,rad);gr.addColorStop(0,sk(1));gr.addColorStop(.7,sk(.95));gr.addColorStop(1,sk(0));c.fillStyle=gr;c.beginPath();c.arc(x,y,rad,0,TAU);c.fill();};
+  const arcs=(a0,a1,dy,rad)=>{for(const x of EX){c.beginPath();c.arc(x,EY+dy,rad,Math.PI*a0,Math.PI*a1);c.stroke();}};
+  c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle='#2b2233';c.fillStyle='#2b2233';c.lineWidth=6;
+  if(e==='cry'){
+    c.lineWidth=5;c.beginPath();c.moveTo(136,116);c.lineTo(180,104);c.moveTo(264,116);c.lineTo(220,104);c.stroke();
+  }else if(e==='pain'){
+    patch(EX[0],EY,30);patch(EX[1],EY,30);patch(MX,MY,34);
+    c.beginPath();c.moveTo(148,132);c.lineTo(174,144);c.lineTo(148,158);c.moveTo(252,132);c.lineTo(226,144);c.lineTo(252,158);c.stroke();
+    c.fillStyle='#c0395b';c.beginPath();c.ellipse(MX,MY+2,16,20,0,0,TAU);c.fill();
+    c.fillStyle='#7a1d36';c.beginPath();c.ellipse(MX,MY+9,10,9,0,0,TAU);c.fill();
+  }else if(e==='dizzy'){
+    for(const x of EX){
+      c.fillStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,EY,24,0,TAU);c.fill();c.stroke();
+      c.beginPath();for(let a=0;a<12.5;a+=.3){const rr=a*1.8,px=x+Math.cos(a+t*9)*rr,py=EY+Math.sin(a+t*9)*rr;a?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();
+    }
+    patch(MX,MY,30);c.lineWidth=5;c.beginPath();c.moveTo(178,200);c.quadraticCurveTo(190,188,200,200);c.quadraticCurveTo(210,212,222,200);c.stroke();
+  }else if(e==='zap'||e==='burn'){
+    for(const x of EX){
+      c.fillStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,EY,22,0,TAU);c.fill();c.stroke();
+      c.fillStyle='#2b2233';c.beginPath();c.arc(x+Math.sin(t*40)*3,EY,4,0,TAU);c.fill();
+    }
+    patch(MX,MY,34);
+    if(e==='zap'){c.lineWidth=5;c.beginPath();c.moveTo(172,200);for(let i=1;i<=6;i++)c.lineTo(172+i*9.5,200+(i%2?-9:9));c.stroke();}
+    else{c.beginPath();c.ellipse(MX,MY+4,9,12,0,0,TAU);c.fill();}
+  }else if(e==='wet'){
+    patch(EX[0],EY,28);patch(EX[1],EY,28);c.lineWidth=5;arcs(1.1,1.9,4,13);
+    patch(MX,MY,32);c.beginPath();c.moveTo(176,204);for(let i=1;i<=4;i++)c.lineTo(176+i*12,204+(i%2?-6:6));c.stroke();
+  }else if(e==='yuck'){
+    patch(EX[0],EY,28);patch(EX[1],EY,28);patch(MX,MY,34);
+    c.beginPath();c.moveTo(148,146);c.lineTo(176,146);c.moveTo(224,146);c.lineTo(252,146);c.stroke();
+    c.lineWidth=5;c.beginPath();c.moveTo(176,198);c.lineTo(224,198);c.stroke();
+    c.fillStyle='#ff6b9d';c.lineWidth=3;c.beginPath();c.moveTo(188,198);c.lineTo(188,222);c.quadraticCurveTo(200,234,212,222);c.lineTo(212,198);c.closePath();c.fill();c.stroke();
+  }else if(e==='happy'){
+    patch(EX[0],EY,28);patch(EX[1],EY,28);arcs(1.15,1.85,6,14);
+    patch(MX,MY,34);c.beginPath();c.arc(MX,MY-6,26,.15*Math.PI,.85*Math.PI);c.stroke();
+    c.fillStyle='rgba(255,107,157,.45)';c.beginPath();c.ellipse(128,184,20,12,0,0,TAU);c.fill();c.beginPath();c.ellipse(272,184,20,12,0,0,TAU);c.fill();
+  }
+  c.restore();
+}
+
+/* ---------- 背景音樂（WebAudio 即時合成，輕快爵士小品） ---------- */
+let MUS=null,musTimer=null,musNext=0,musStep=0,musOn=true,musAllowed=false,musMel=2;
+const MF=m=>440*Math.pow(2,(m-69)/12);
+const CHORDS=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],ROOTS=[48,45,41,43],PENT=[72,74,76,79,81,84];
+function mTone(f0,f1,dur,vol,type,t){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';
+  o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g);g.connect(MUS);o.start(t);o.stop(t+dur+.03);
+}
+function mNoise(dur,type,freq,vol,t,q){
+  const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||1;
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(f);f.connect(g);g.connect(MUS);s.start(t,rnd()*.5);s.stop(t+dur+.02);
+}
+function musPlay(step,t0){
+  const s=step&7,bar=(step>>3)&3,t=t0+((s&1)?.04:0),ch=CHORDS[bar],root=ROOTS[bar];
+  if(s===0||s===4)mTone(130,45,.2,.55,'sine',t);
+  if(s===2||s===6)mNoise(.1,'bandpass',1600,.22,t,1.2);
+  mNoise(.04,'highpass',7000,(s&1)?.05:.03,t);
+  if(s===0||s===3)mTone(MF(root),MF(root),.22,.28,'triangle',t);
+  if(s===4)mTone(MF(root+7),MF(root+7),.22,.26,'triangle',t);
+  if(s===6)mTone(MF(root+12),MF(root+12),.18,.22,'triangle',t);
+  if(s===3||s===7)for(const m of ch)mTone(MF(m),MF(m),.16,.07,'triangle',t);
+  if(rnd()<(combo>0?.72:.45)&&(!(s&1)||rnd()<.3)){
+    musMel=cl(musMel+pick([-1,0,1,1,-2,2]),0,PENT.length-1);
+    const f=MF(PENT[musMel]);mTone(f,f,.14,.1,'sine',t);mTone(f*2,f*2,.1,.025,'triangle',t);
+  }
+}
+function musTick(){
+  if(!AC||AC.state!=='running'||!MUS)return;
+  const step=60/108/2;
+  if(musNext<AC.currentTime-.5)musNext=AC.currentTime+.05;
+  while(musNext<AC.currentTime+.35){musPlay(musStep,musNext);musNext+=step;musStep=(musStep+1)&31;}
+}
+function startMusic(){
+  if(!AC||musTimer||!musOn||!musAllowed)return;
+  if(!MUS){MUS=AC.createGain();MUS.gain.value=.42;MUS.connect(OUT);}
+  musNext=AC.currentTime+.1;musStep=0;musTimer=setInterval(musTick,90);
+}
+function stopMusic(){clearInterval(musTimer);musTimer=null;}
+function duck(){if(!MUS||!AC)return;const n=AC.currentTime;MUS.gain.cancelScheduledValues(n);MUS.gain.setTargetAtTime(.14,n,.015);MUS.gain.setTargetAtTime(.42,n+.3,.25);}
+for(const k of Object.keys(sfx)){const f=sfx[k];sfx[k]=function(){if(k!=='water'&&k!=='spray'&&k!=='pop')duck();return f.apply(null,arguments);};}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume();});
+$('#btnMusic').addEventListener('click',e=>{
+  initAudio();musAllowed=true;musOn=!musOn;const b=e.currentTarget;
+  b.classList.toggle('on',musOn);b.classList.toggle('off',!musOn);
+  if(musOn)startMusic();else stopMusic();
+});
+
 /* ---------- 主迴圈 ---------- */
 let last=performance.now();
 function loop(now){
