@@ -45,6 +45,18 @@ nav .sep{width:1px;background:rgba(80,50,90,.12);margin:6px 2px;flex:0 0 1px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .row button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;background:#f1eaf4;color:var(--ink)}
 .row button.primary{background:var(--pink);color:#fff;font-weight:700}
+nav .sep{display:none}
+#wardrobe{background:#fff;border-radius:22px 22px 0 0;padding:10px 12px 8px;box-shadow:0 -4px 16px rgba(80,50,90,.12);max-height:42vh;overflow-y:auto}
+.sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sh-head b{font-size:15px}
+.sh-head div button,.sh-head>button{border:0;border-radius:12px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;background:#f1eaf4;color:var(--ink);margin-left:6px}
+.sh-head #wearDone{background:var(--pink);color:#fff;font-weight:700}
+.sh-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.sh-row i{font-style:normal;font-size:12px;color:var(--soft);width:30px;flex:0 0 30px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px 2px;flex:1}
+.chips button{flex:0 0 auto;border:0;border-radius:14px;padding:5px 10px;background:#f6f0f8;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px}
+.chips button span{font-size:22px;line-height:1.1}
+.chips button.on{background:#fff;outline:2px solid var(--pink);box-shadow:0 2px 8px rgba(255,122,162,.35)}
 footer{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--soft);opacity:.8;pointer-events:none}
 </style>
 </head>
@@ -64,6 +76,12 @@ footer{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--soft);
   <footer>照片只在你的瀏覽器內處理，不會上傳</footer>
 </div>
 
+<div id="wardrobe" hidden>
+  <div class="sh-head"><b>👕 換裝</b><div><button id="wearRandom">🎲 隨機</button><button id="wearDone">完成</button></div></div>
+  <div class="sh-row"><i>衣服</i><div id="rowClothes" class="chips"></div></div>
+  <div class="sh-row"><i>帽子</i><div id="rowHat" class="chips"></div></div>
+  <div class="sh-row"><i>臉部</i><div id="rowAcc" class="chips"></div></div>
+</div>
 <nav>
   <button data-mode="water" class="on"><span>💦</span>水槍</button>
   <button data-mode="paint"><span>🎨</span>漆彈</button>
@@ -78,6 +96,7 @@ footer{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--soft);
   <button data-mode="shake"><span>🌀</span>天旋地轉</button>
   <i class="sep"></i>
   <button id="btnDodge" class="on"><span>🏃</span>普通</button>
+  <button id="btnWear"><span>👕</span>換裝</button>
   <button id="btnFace"><span>📷</span>換臉</button>
   <button id="btnReset"><span>🧽</span>重來</button>
   <button id="btnSound"><span>🔊</span>音效</button>
@@ -137,6 +156,127 @@ const D={th:0,om:0,squash:0,hurt:0,stun:0,zap:0,drag:false,x:0,jy:0,jv:0,dv:0,vx
 let dodgeLevel=1,dodgeCd=0,dodged=0;
 let fx=[],shakeT=0,Wr=0,Wv=0,spinAcc=0,spinPrev=null,spinT=0;
 const pick=a=>a[rnd()*a.length|0];
+/* ---------- 換裝 ---------- */
+const CLOTHES={
+  casual:{n:'休閒',e:'👕',top:['#ffa3bc','#ff7aa2'],arm:'#ff8fab',pants:'#5d6bb0',shoe:'#ff6b8b'},
+  suit:{n:'西裝',e:'🤵',top:['#4a4f63','#2f3347'],arm:'#3a3f55',pants:'#2f3347',shoe:'#1c1c24',deco:'suit'},
+  sport:{n:'運動服',e:'🏃',top:['#7ae582','#3fbf6b'],arm:'#5fd18a',pants:'#2b3a4a',shoe:'#ffd60a',deco:'sport'},
+  pajama:{n:'睡衣',e:'😴',top:['#bfe3ff','#8fc7f5'],arm:'#a8d4f8',pants:'#8fc7f5',shoe:'#ffffff',deco:'stars'},
+  hero:{n:'超人',e:'🦸',top:['#3a7bff','#2457d6'],arm:'#2f6af0',pants:'#e63946',shoe:'#e63946',deco:'hero',cape:true},
+  chef:{n:'廚師',e:'👨‍🍳',top:['#ffffff','#e6e6ee'],arm:'#f4f4f8',pants:'#4a4a55',shoe:'#333333',deco:'chef'},
+  worker:{n:'工地',e:'👷',top:['#ffb703','#fb8500'],arm:'#8aa0b8',pants:'#5b6b7d',shoe:'#7a5230',deco:'vest'}
+};
+const HATS={none:{n:'無',e:'🚫'},cap:{n:'棒球帽',e:'🧢'},party:{n:'派對帽',e:'🎉'},crown:{n:'皇冠',e:'👑'},
+  chef:{n:'廚師帽',e:'👨‍🍳'},hard:{n:'安全帽',e:'⛑️'},cat:{n:'貓耳',e:'🐱'},santa:{n:'聖誕帽',e:'🎅'}};
+const ACCS={none:{n:'無',e:'🚫'},shades:{n:'墨鏡',e:'🕶️'},glasses:{n:'眼鏡',e:'👓'},stache:{n:'鬍子',e:'🥸'},nose:{n:'紅鼻子',e:'🤡'}};
+let outfit={clothes:'casual',hat:'none',acc:'none'};
+try{const o=JSON.parse(localStorage.getItem('stressDollOutfit')||'null');
+  if(o&&CLOTHES[o.clothes]&&HATS[o.hat]&&ACCS[o.acc])outfit=o;}catch(e){}
+const saveOutfit=()=>{try{localStorage.setItem('stressDollOutfit',JSON.stringify(outfit));}catch(e){}};
+
+function drawDeco(c,CL){
+  const d=CL.deco;if(!d)return;
+  c.save();c.lineJoin='round';
+  if(d==='suit'){
+    c.fillStyle='#fff';c.beginPath();c.moveTo(172,252);c.lineTo(228,252);c.lineTo(200,312);c.closePath();c.fill();
+    c.fillStyle='#e63946';c.beginPath();c.moveTo(192,262);c.lineTo(208,262);c.lineTo(214,318);c.lineTo(200,332);c.lineTo(186,318);c.closePath();c.fill();
+    c.strokeStyle='#1c1f2e';c.lineWidth=4;c.beginPath();c.moveTo(172,252);c.lineTo(194,316);c.moveTo(228,252);c.lineTo(206,316);c.stroke();
+  }else if(d==='sport'){
+    c.fillStyle='#fff';c.fillRect(146,262,9,106);c.fillRect(245,262,9,106);
+  }else if(d==='stars'){
+    c.fillStyle='rgba(255,255,255,.85)';c.font='20px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    for(const [x,y] of [[165,285],[210,275],[238,315],[180,330],[215,350],[160,355]])c.fillText('★',x,y);
+  }else if(d==='hero'){
+    c.fillStyle='#ffd60a';c.beginPath();c.moveTo(200,282);c.lineTo(228,298);c.lineTo(214,334);c.lineTo(186,334);c.lineTo(172,298);c.closePath();c.fill();
+    c.fillStyle='#e63946';c.font='900 30px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('S',200,310);
+  }else if(d==='chef'){
+    c.fillStyle='#9aa0aa';for(const y of [290,325])for(const x of [188,212]){c.beginPath();c.arc(x,y,5,0,TAU);c.fill();}
+    c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=3;c.beginPath();c.moveTo(200,258);c.lineTo(200,368);c.stroke();
+  }else if(d==='vest'){
+    c.fillStyle='#8aa0b8';c.beginPath();c.moveTo(178,252);c.lineTo(222,252);c.lineTo(212,300);c.lineTo(188,300);c.closePath();c.fill();
+    c.fillStyle='rgba(235,240,245,.95)';c.fillRect(140,306,120,14);c.fillRect(140,338,120,14);
+  }
+  c.restore();
+}
+function drawCape(c,t){
+  const CL=CLOTHES[outfit.clothes];if(!CL.cape)return;
+  const sw=-D.face*Math.min(34,Math.abs(D.vx)*.22)+Math.sin(t*5)*6+(D.jy>6?14:0)*-D.face;
+  c.fillStyle='#e63946';c.beginPath();c.moveTo(150,266);c.lineTo(250,266);
+  c.quadraticCurveTo(268+sw,380,258+sw*1.7,452);c.lineTo(142+sw*1.7,452);c.quadraticCurveTo(132+sw,380,150,266);c.fill();
+}
+function drawGear(c){
+  c.save();c.lineJoin='round';c.lineCap='round';
+  const a=outfit.acc;
+  if(a==='shades'){
+    c.fillStyle='#1d1d26';c.beginPath();c.roundRect(136,124,56,34,12);c.fill();c.beginPath();c.roundRect(208,124,56,34,12);c.fill();c.fillRect(190,134,20,6);
+    c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.roundRect(144,130,20,5,3);c.fill();c.beginPath();c.roundRect(216,130,20,5,3);c.fill();
+  }else if(a==='glasses'){
+    c.strokeStyle='#3a2f40';c.lineWidth=5;c.fillStyle='rgba(255,255,255,.18)';
+    c.beginPath();c.arc(162,142,26,0,TAU);c.fill();c.stroke();c.beginPath();c.arc(238,142,26,0,TAU);c.fill();c.stroke();
+    c.beginPath();c.moveTo(188,140);c.lineTo(212,140);c.moveTo(136,138);c.lineTo(116,132);c.moveTo(264,138);c.lineTo(284,132);c.stroke();
+  }else if(a==='stache'){
+    c.fillStyle='#3b2a22';c.beginPath();c.moveTo(200,182);c.quadraticCurveTo(170,164,138,186);c.quadraticCurveTo(168,198,200,190);
+    c.quadraticCurveTo(232,198,262,186);c.quadraticCurveTo(230,164,200,182);c.fill();
+  }else if(a==='nose'){
+    c.fillStyle='#e63946';c.beginPath();c.arc(200,160,17,0,TAU);c.fill();
+    c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(194,154,5,0,TAU);c.fill();
+  }
+  const h=outfit.hat;
+  if(h==='cap'){
+    c.fillStyle='#e63946';c.beginPath();c.arc(200,92,100,Math.PI,TAU);c.closePath();c.fill();
+    c.fillStyle='#c1121f';c.beginPath();c.roundRect(D.face>0?196:70,84,134,18,9);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(200,-6,9,0,TAU);c.fill();
+  }else if(h==='party'){
+    c.fillStyle='#ff6b9d';c.beginPath();c.moveTo(138,66);c.lineTo(262,66);c.lineTo(200,-70);c.closePath();c.fill();
+    c.fillStyle='#ffd60a';for(const [x,y] of [[192,30],[214,8],[200,50],[186,-4]]){c.beginPath();c.arc(x,y,6,0,TAU);c.fill();}
+    c.beginPath();c.roundRect(136,58,128,14,7);c.fill();c.beginPath();c.arc(200,-72,14,0,TAU);c.fill();
+  }else if(h==='crown'){
+    c.fillStyle='#ffd60a';c.strokeStyle='#e0a800';c.lineWidth=4;
+    c.beginPath();c.moveTo(128,64);c.lineTo(124,0);c.lineTo(164,32);c.lineTo(200,-14);c.lineTo(236,32);c.lineTo(276,0);c.lineTo(272,64);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#e63946';c.beginPath();c.arc(200,40,9,0,TAU);c.fill();
+    c.fillStyle='#4cc9f0';c.beginPath();c.arc(158,46,6,0,TAU);c.fill();c.beginPath();c.arc(242,46,6,0,TAU);c.fill();
+  }else if(h==='chef'){
+    c.fillStyle='#fff';c.strokeStyle='#d6d6e0';c.lineWidth=3;
+    for(const [x,y,r] of [[160,10,34],[200,-8,40],[240,10,34]]){c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();}
+    c.beginPath();c.roundRect(146,10,108,56,10);c.fill();
+    c.beginPath();c.roundRect(140,52,120,22,8);c.fill();c.stroke();
+  }else if(h==='hard'){
+    c.fillStyle='#f2c200';c.beginPath();c.roundRect(188,-24,24,52,8);c.fill();
+    c.fillStyle='#ffd60a';c.beginPath();c.arc(200,86,100,Math.PI,TAU);c.closePath();c.fill();
+    c.fillStyle='#f2c200';c.beginPath();c.roundRect(92,80,216,16,8);c.fill();
+  }else if(h==='cat'){
+    c.fillStyle='#ff9bb5';c.strokeStyle='#ff7aa2';c.lineWidth=4;
+    c.beginPath();c.moveTo(128,62);c.lineTo(120,-6);c.lineTo(176,36);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(272,62);c.lineTo(280,-6);c.lineTo(224,36);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#ffd6e2';c.beginPath();c.moveTo(136,46);c.lineTo(131,10);c.lineTo(160,34);c.closePath();c.fill();
+    c.beginPath();c.moveTo(264,46);c.lineTo(269,10);c.lineTo(240,34);c.closePath();c.fill();
+    c.strokeStyle='#ff7aa2';c.lineWidth=9;c.beginPath();c.arc(200,150,106,Math.PI*1.12,Math.PI*1.88);c.stroke();
+  }else if(h==='santa'){
+    c.fillStyle='#e63946';c.beginPath();c.moveTo(132,66);c.quadraticCurveTo(140,-40,248,-14);c.quadraticCurveTo(222,18,268,66);c.closePath();c.fill();
+    c.fillStyle='#fff';c.beginPath();c.roundRect(124,52,152,26,13);c.fill();c.beginPath();c.arc(250,-16,17,0,TAU);c.fill();
+  }
+  c.restore();
+}
+function buildWardrobe(){
+  const rows=[['#rowClothes','clothes',CLOTHES],['#rowHat','hat',HATS],['#rowAcc','acc',ACCS]];
+  const refresh=()=>rows.forEach(([sel,key])=>document.querySelectorAll(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.k===outfit[key])));
+  for(const [sel,key,data] of rows){
+    const box=$(sel);
+    for(const k in data){
+      const b=document.createElement('button');b.dataset.k=k;b.innerHTML='<span>'+data[k].e+'</span>'+data[k].n;
+      b.addEventListener('click',()=>{outfit[key]=k;saveOutfit();refresh();D.squash=Math.max(D.squash,.5);speak('wear',true);});
+      box.appendChild(b);
+    }
+  }
+  refresh();
+  $('#wearRandom').addEventListener('click',()=>{
+    outfit={clothes:pick(Object.keys(CLOTHES)),hat:pick(Object.keys(HATS)),acc:pick(Object.keys(ACCS))};
+    saveOutfit();refresh();D.squash=Math.max(D.squash,.5);speak('wear',true);
+  });
+  const toggle=()=>{const w=$('#wardrobe');w.hidden=!w.hidden;$('#btnWear').classList.toggle('on',!w.hidden);};
+  $('#btnWear').addEventListener('click',toggle);$('#wearDone').addEventListener('click',toggle);
+}
+
 let mode='water',stress=100,hits=0,faceImg=null,sfxOn=true,doneToast=false;
 const ptr={x:0,y:0,down:false,inside:false};
 let parts=[],balls=[],kick=0;
@@ -210,6 +350,7 @@ const LINES={
   water:['噗哇～','好冰啊！','哈啾！','我又不是花園啦','洗澡時間？'],
   paint:['哎唷！','我的臉啦～','不要啦 QQ','變花貓了','嗚嗚…'],
   dodge:['嘿嘿沒打到～','太慢了！','哼，打不到我','閃～','你瞄準點啦','哇好險！'],
+  wear:['帥吧～','新衣服！','這件不錯','好看嗎？','看我的新造型'],
   shake:['世界在轉！','好暈喔～','地震啦！','啊啊啊啊','別搖了啦','天旋地轉'],
   throw:['好痛！','誰丟的啦','我的頭！'],
   bucket:['好冷！','落湯雞…','噗哈！'],
@@ -290,27 +431,28 @@ function drawDoll(t){
   c.lineCap='round';c.lineJoin='round';
   const air=D.jy>6,flail=air||D.hurt>.5,moving=!air&&Math.abs(D.vx)>8;
   const sw=moving?Math.sin(D.ph):0,fc=D.face;
-  const hipY=392,LL=96,SKIN='#ffdcc6';
+  const hipY=392,LL=96,SKIN='#ffdcc6',CL=CLOTHES[outfit.clothes];
   // 腿 + 鞋
   for(const [hx,sg] of [[172,1],[228,-1]]){
     const ang=air?sg*.35:sg*sw*.55;
     const lift=air?16:moving?Math.max(0,sg*Math.cos(D.ph))*12:0;
     const fx_=hx+Math.sin(ang)*LL,fy=hipY+Math.cos(ang)*LL-lift;
-    c.strokeStyle='#5d6bb0';c.lineWidth=30;c.beginPath();c.moveTo(hx,hipY);c.lineTo(fx_,fy);c.stroke();
-    c.fillStyle='#ff6b8b';ell(c,fx_+fc*10,fy+6,30,15);
+    c.strokeStyle=CL.pants;c.lineWidth=30;c.beginPath();c.moveTo(hx,hipY);c.lineTo(fx_,fy);c.stroke();
+    c.fillStyle=CL.shoe;ell(c,fx_+fc*10,fy+6,30,15);
     c.fillStyle='rgba(255,255,255,.55)';ell(c,fx_+fc*16,fy+2,14,5);
   }
   // 身體 / 褲頭
-  const g=c.createLinearGradient(0,250,0,392);g.addColorStop(0,'#ffa3bc');g.addColorStop(1,'#ff7aa2');
+  const g=c.createLinearGradient(0,250,0,392);g.addColorStop(0,CL.top[0]);g.addColorStop(1,CL.top[1]);
   c.fillStyle=g;c.beginPath();c.roundRect(138,252,124,140,44);c.fill();
   c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.roundRect(158,282,84,70,28);c.fill();
-  c.fillStyle='#5d6bb0';c.beginPath();c.roundRect(142,368,116,42,18);c.fill();
+  c.fillStyle=CL.pants;c.beginPath();c.roundRect(142,368,116,42,18);c.fill();
   c.fillStyle='#ffd60a';c.fillRect(190,376,20,12);
+  drawDeco(c,CL);
   // 手臂
   for(const s of [-1,1]){
     const a=flail?s*(2.2+Math.sin(t*22+s)*.35*(D.hurt>.5?1:0)):s*.15+s*sw*.7;
     const sx=200+s*54,sy=284,hx=sx+Math.sin(a)*92,hy=sy+Math.cos(a)*92;
-    c.strokeStyle='#ff8fab';c.lineWidth=28;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
+    c.strokeStyle=CL.arm;c.lineWidth=28;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
     c.fillStyle=SKIN;c.beginPath();c.arc(hx,hy,15,0,TAU);c.fill();
   }
   // 脖子 + 頭
@@ -410,7 +552,9 @@ function render(t){
   if(D.rot){ctx.translate(0,-190*S);ctx.rotate(D.rot);ctx.translate(0,190*S);}
   const bob=Math.sin(t*2)*.006;
   ctx.scale(1+D.squash*.06,(1-D.squash*.08+bob)*D.sy);ctx.scale(S,S);ctx.translate(-PX,-PY);
+  drawCape(ctx,t);
   ctx.drawImage(layer,0,0,LW,LH);
+  drawGear(ctx);
   if(D.stun>0){
     ctx.globalAlpha=Math.min(1,D.stun*1.5);ctx.font='30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#ffd60a';ctx.strokeStyle='#fff';ctx.lineWidth=3;
@@ -938,6 +1082,7 @@ function loop(now){
   stepParts(dt);stepBalls(dt);step(dt);render(now/1000);
   requestAnimationFrame(loop);
 }
+buildWardrobe();
 resize();setHint();updateMeter();
 // 讓人偶一開始輕輕晃一下，提示它是可以被推動的
 D.om=2;
