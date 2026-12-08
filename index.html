@@ -134,6 +134,7 @@ const cv=$('#cv'), ctx=cv.getContext('2d');
 const LW=400, LH=520, PX=200, PY=495, LS=2;      // 人偶本地座標、支點(底部中心)、解析度倍率
 const layer=mk(LW*LS,LH*LS), lctx=layer.getContext('2d');
 const splat=mk(LW*LS,LH*LS), sctx=splat.getContext('2d');   // 漆彈(貼在人偶上)
+const wound=mk(LW*LS,LH*LS),woundctx=wound.getContext('2d');   // 瘀青/腫包/OK繃(永久,重來才清掉)
 const wet=mk(LW*LS,LH*LS),   wctx=wet.getContext('2d');     // 水漬(會慢慢乾)
 let wall=mk(2,2), wallctx=wall.getContext('2d');             // 沒打中時，噴在牆上
 let W=0,H=0,DPR=1,cx=0,cy=0,S=1;
@@ -175,6 +176,52 @@ try{const o=JSON.parse(localStorage.getItem('stressDollOutfit')||'null');
   if(o&&CLOTHES[o.clothes]&&HATS[o.hat]&&ACCS[o.acc])outfit=o;}catch(e){}
 const saveOutfit=()=>{try{localStorage.setItem('stressDollOutfit',JSON.stringify(outfit));}catch(e){}};
 
+/* ---------- 受傷樣態 ---------- */
+let injuries=0;
+function bruise(lx,ly,r){
+  const c=woundctx;c.setTransform(LS,0,0,LS,0,0);const a=rnd()*3;
+  let g=c.createRadialGradient(lx,ly,0,lx,ly,r*1.35);
+  g.addColorStop(0,'rgba(215,190,60,.0)');g.addColorStop(.6,'rgba(215,190,60,.3)');g.addColorStop(1,'rgba(215,190,60,0)');
+  c.fillStyle=g;c.beginPath();c.ellipse(lx,ly,r*1.35,r*1.05,a,0,TAU);c.fill();
+  g=c.createRadialGradient(lx,ly,0,lx,ly,r);
+  g.addColorStop(0,'rgba(95,45,140,.78)');g.addColorStop(.55,'rgba(80,85,175,.5)');g.addColorStop(1,'rgba(120,100,170,0)');
+  c.fillStyle=g;c.beginPath();c.ellipse(lx,ly,r,r*.8,a,0,TAU);c.fill();
+}
+function bump(lx,ly){
+  const c=woundctx;c.setTransform(LS,0,0,LS,0,0);
+  const g=c.createRadialGradient(lx-6,ly-6,2,lx,ly,22);g.addColorStop(0,'#ffb3a7');g.addColorStop(1,'#e8706a');
+  c.fillStyle=g;c.beginPath();c.arc(lx,ly,21,0,TAU);c.fill();
+  c.strokeStyle='rgba(120,30,30,.35)';c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(lx-7,ly-8,6,4,-.6,0,TAU);c.fill();
+}
+function scratch(lx,ly){
+  const c=woundctx;c.setTransform(LS,0,0,LS,0,0);
+  c.strokeStyle='rgba(200,40,50,.85)';c.lineWidth=2.5;c.lineCap='round';
+  for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(lx-14+i*8,ly-12);c.lineTo(lx+10+i*8,ly+14);c.stroke();}
+}
+function bandaid(lx,ly){
+  const c=woundctx;c.setTransform(LS,0,0,LS,0,0);
+  c.save();c.translate(lx,ly);c.rotate(rnd()*Math.PI);
+  c.fillStyle='#f4cfa6';c.strokeStyle='#d9a878';c.lineWidth=1.5;c.beginPath();c.roundRect(-27,-9,54,18,9);c.fill();c.stroke();
+  c.fillStyle='#ecbb8a';c.fillRect(-10,-9,20,18);
+  c.fillStyle='rgba(180,130,90,.6)';for(const x of [-20,-16,16,20])for(const y of [-3,3]){c.beginPath();c.arc(x,y,1,0,TAU);c.fill();}
+  c.restore();
+}
+function blackEye(cx0){
+  const c=woundctx;c.setTransform(LS,0,0,LS,0,0);
+  const g=c.createRadialGradient(cx0,146,2,cx0,146,38);
+  g.addColorStop(0,'rgba(55,25,95,.78)');g.addColorStop(.7,'rgba(80,45,125,.5)');g.addColorStop(1,'rgba(90,50,130,0)');
+  c.fillStyle=g;c.beginPath();c.ellipse(cx0,146,40,31,0,0,TAU);c.fill();
+}
+function injure(kind,lx,ly){
+  injuries++;
+  if(kind==='punch'){
+    if(Math.hypot(lx-200,ly-150)<112&&rnd()<.6)blackEye(lx<200?162:238);else bruise(lx,ly,34+rnd()*14);
+  }else if(kind==='hammer'){bump(lx,ly);bruise(lx,ly+6,30);}
+  else if(kind==='throw'){bruise(lx,ly,36+rnd()*10);if(rnd()<.4)scratch(lx,ly);}
+  else if(kind==='bomb'){scratch(lx,ly);bandaid(lx+(rnd()-.5)*60,ly+(rnd()-.5)*60);}
+  if(injuries%4===0)for(let i=0;i<30;i++){const x=110+rnd()*180,y=60+rnd()*430;if(inDoll(x,y)){bandaid(x,y);break;}}
+}
 function drawDeco(c,CL){
   const d=CL.deco;if(!d)return;
   c.save();c.lineJoin='round';
@@ -519,6 +566,7 @@ function drawDoll(t){
   }
   // 漆彈 + 水漬 (只貼在人物輪廓內)
   c.globalCompositeOperation='source-atop';
+  c.drawImage(wound,0,0,LW,LH);
   c.drawImage(splat,0,0,LW,LH);
   c.globalAlpha=.6;c.drawImage(wet,0,0,LW,LH);
   if(D.zap>0&&((t*30)|0)%2){c.globalAlpha=.55;c.fillStyle='#fff27a';c.fillRect(0,0,LW,LH);}
@@ -712,7 +760,7 @@ function move(dt){
   D.wt-=dt;
   if(D.wt<=0){D.walk=rnd()<.25?0:(rnd()<.5?-1:1);D.wt=1.2+rnd()*2.6;}
   if(D.x<m)D.walk=1;else if(D.x>W-m)D.walk=-1;
-  if(!busy){wv=flee?flee*(dodgeLevel===2?320:250)*sc:D.walk*85*sc;if(D.stun>.4)wv*=.2;if(D.jy>0)wv*=.3;}
+  if(!busy){wv=flee?flee*(dodgeLevel===2?320:250)*sc:D.walk*85*sc;if(D.stun>.4)wv*=.2;wv*=1-Math.min(.35,injuries*.03);if(D.jy>0)wv*=.3;}
   const v=wv+(busy?0:D.dv);
   D.x=cl(D.x+v*dt,60*S,W-60*S);D.dv*=Math.exp(-6*dt);D.vx=v;
   if(Math.abs(wv)>1)D.face=wv>0?1:-1;else if(Math.abs(D.dv)>60)D.face=D.dv>0?1:-1;
@@ -841,7 +889,7 @@ function itemHit(b,lx,ly,hit){
   const dir=b.vx>=0?1:-1;
   fxAdd({type:'fly',emoji:b.sub,x:b.tx,y:b.ty,vx:hit?-dir*(250+rnd()*200):dir*60,vy:hit?-(500+rnd()*250):-150,rot:b.rot,vr:(rnd()-.5)*14,dur:1.3});
   if(hit){
-    push(dirOf(b.vx)*8*cl((PY-ly)/300,.4,1.4));
+    push(dirOf(b.vx)*8*cl((PY-ly)/300,.4,1.4));injure('throw',lx,ly);
     D.hurt=1;D.stun=1.6;D.squash=1.4;shakeT=Math.max(shakeT,.5);
     fxAdd({type:'ring',x:b.tx,y:b.ty,dur:.35,r:80,col:'#ff8fab'});
     fxText(pick(['咚！','砰！','哐啷！','正中紅心']),b.tx,b.ty-30,'#ff5d73',40);
@@ -881,7 +929,7 @@ function explode(b,lx,ly,hit){
   const [bx,by]=toScreen(200,330),dist=Math.hypot(bx-x,by-y);
   if(hit||dist<260*S){
     push((bx>=x?1:-1)*(hit?11:7));D.hurt=1;D.stun=2;D.squash=1.5;
-    if(hit){sctx.setTransform(LS,0,0,LS,0,0);scorch(sctx,lx,ly,80,.92);}
+    if(hit){sctx.setTransform(LS,0,0,LS,0,0);scorch(sctx,lx,ly,80,.92);injure('bomb',lx,ly);}
     hurtStress(10);addHit(2);speak('bomb');
   }
 }
@@ -894,7 +942,7 @@ function punch(x,y){
 function punchHit(x,y,sx){
   const [lx,ly]=toLocal(x,y),hit=inDoll(lx,ly);
   if(hit){
-    push(-sx*9*cl((PY-ly)/280,.4,1.4));D.hurt=1;D.stun=1.6;D.squash=1.2;shakeT=Math.max(shakeT,.7);
+    push(-sx*9*cl((PY-ly)/280,.4,1.4));injure('punch',lx,ly);D.hurt=1;D.stun=1.6;D.squash=1.2;shakeT=Math.max(shakeT,.7);
     fxAdd({type:'ring',x,y,dur:.35,r:90,col:'#ff4d6d'});
     fxText(pick(['POW!','BAM!','啪！','拳拳到肉']),x,y-40,'#ff4d6d',48);
     sfx.thud();hurtStress(5);addHit(1);speak('punch');
@@ -908,7 +956,7 @@ function hammer(x,y){
     fxAdd({type:'ring',x,y,dur:.35,r:70,col:'#ff5d73'});
     shakeT=Math.max(shakeT,.5);sfx.bonk();
     if(hit){
-      push((rnd()<.5?-1:1)*3.5);D.hurt=1;D.stun=1.6;D.squash=2.2;
+      push((rnd()<.5?-1:1)*3.5);D.hurt=1;D.stun=1.6;D.squash=2.2;injure('hammer',lx,ly);
       fxText(pick(['BONK!','咚！','啪！']),x,y-30,'#ff5d73',46);
       hurtStress(5);addHit(1);speak('hammer');
     }
@@ -1050,6 +1098,7 @@ $('#btnSound').addEventListener('click',e=>{
 });
 $('#btnReset').addEventListener('click',()=>{
   sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,splat.width,splat.height);
+  woundctx.setTransform(1,0,0,1,0,0);woundctx.clearRect(0,0,wound.width,wound.height);injuries=0;
   wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,wet.width,wet.height);
   wallctx.setTransform(1,0,0,1,0,0);wallctx.clearRect(0,0,wall.width,wall.height);
   parts=[];balls=[];dodged=0;Wr=0;Wv=0;D.dv=0;D.om=0;D.th=0;stress=100;hits=0;waterCount=0;doneToast=false;updateMeter();
