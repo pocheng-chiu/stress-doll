@@ -812,7 +812,7 @@ document.querySelectorAll('nav [data-mode]').forEach(b=>b.addEventListener('clic
       if(mode!=='shake')return;
       if(!touch)toast('🖱️ 按住滑鼠在畫面上畫圈，世界就會天旋地轉！\n用手機開啟還可以直接搖手機',4500);
       else if(ok){
-        toast('📱 搖一搖你的手機，世界就會天旋地轉！\n也可以用手指在畫面上畫圈',4500);
+        toast('📱 搖一搖你的手機，給他暈起來！\n也可以用手指在畫面上畫圈',4500);
         setTimeout(()=>{if(mode==='shake'&&!motionSeen)toast('沒偵測到手機感測器，請用手指在畫面上畫圈玩',4000);},6000);
       }
     });
