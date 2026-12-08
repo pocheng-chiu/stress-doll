@@ -343,8 +343,13 @@ function iosTick(){
     iosLabel.click();
   }catch(e){}
 }
+const noVib=!navigator.vibrate;let vibWarned=false;
 function vib(p){
   if(!hapticOn)return;
+  if(noVib){
+    const st=Array.isArray(p)?p.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0):p;
+    shakeT=Math.max(shakeT,Math.min(.9,.1+st/180));
+  }
   const n=performance.now();
   if(!Array.isArray(p)){if(n-lastVib<40)return;lastVib=n;}
   try{
@@ -974,7 +979,9 @@ async function enableMotion(){
 /* ---------- 輸入 ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 cv.addEventListener('pointerdown',e=>{
-  initAudio();iosTick();const p=pos(e);Object.assign(ptr,{x:p.x,y:p.y,down:true,inside:true});
+  initAudio();iosTick();
+  if(noVib&&!vibWarned){vibWarned=true;toast('iPhone 網頁無法啟動手機震動，已改成加強畫面震動',3500);}
+  const p=pos(e);Object.assign(ptr,{x:p.x,y:p.y,down:true,inside:true});
   cv.setPointerCapture(e.pointerId);
   if(['paint','pie','tomato','bomb','throw','bucket'].includes(mode))throwAt(mode,p.x,p.y);
   else if(mode==='punch')punch(p.x,p.y);
@@ -1027,9 +1034,10 @@ $('#btnDodge').addEventListener('click',e=>{
   b.firstChild.textContent=['😴','🏃','🔥'][dodgeLevel];b.lastChild.textContent=['不閃','普通','地獄'][dodgeLevel];
   toast(['它站著不動了，隨便打吧','閃避：普通','閃避：地獄！它會看到滑鼠就躲'][dodgeLevel]);
 });
+if(noVib)$('#btnHaptic').lastChild.textContent='畫面震';
 $('#btnHaptic').addEventListener('click',e=>{
   hapticOn=!hapticOn;const b=e.currentTarget;b.classList.toggle('on',hapticOn);b.firstChild.textContent=hapticOn?'📳':'📴';
-  if(hapticOn){vib(60);if(!navigator.vibrate)toast('這個瀏覽器不支援震動；iPhone 會嘗試用觸覺回饋（iOS 17.4 以上）',3600);}
+  if(hapticOn){vib(60);if(noVib)toast('這個瀏覽器無法啟動手機震動，已改成加強畫面震動',3000);}
 });
 $('#btnSound').addEventListener('click',e=>{
   initAudio();sfxOn=!sfxOn;e.currentTarget.firstChild.textContent=sfxOn?'🔊':'🔇';
